@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Audit log{% endblock %}
+{% block content %}
+<h1>Audit log</h1>
+<section class="card">
+  <table class="grid">
+    <thead><tr><th>Time (UTC)</th><th>User</th><th>Action</th><th>Target</th><th>Outcome</th><th>Detail</th></tr></thead>
+    <tbody>
+    {% for e in entries %}
+      <tr>
+        <td>{{ e.ts }}</td><td>{{ e.username }}</td><td><code>{{ e.action }}</code></td>
+        <td>{{ e.target }}</td>
+        <td><span class="badge {{ 'running' if e.outcome == 'success' else 'failed' }}">{{ e.outcome }}</span></td>
+        <td class="detail">{{ e.detail }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="6" class="muted">No entries.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p class="pager">
+    {% if page > 1 %}<a class="btn small" href="{{ url_for('audit', page=page-1) }}">&laquo; Newer</a>{% endif %}
+    {% if entries|length == per %}<a class="btn small" href="{{ url_for('audit', page=page+1) }}">Older &raquo;</a>{% endif %}
+  </p>
+</section>
+{% endblock %}

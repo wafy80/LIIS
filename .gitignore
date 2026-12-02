@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+*.db
+*.db-wal
+*.db-shm
+*.log
+ui_secret_key
+.pytest_cache/
+.idea/
+.vscode/
+build/
+dist/

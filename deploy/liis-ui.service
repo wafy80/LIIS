@@ -1,0 +1,33 @@
+[Unit]
+Description=LIIS web UI (Gunicorn)
+After=network.target liis-core.service
+Wants=liis-core.service
+
+[Service]
+Type=simple
+User=liis-ui
+Group=liis-ui
+# liis-admins grants access to the core socket
+SupplementaryGroups=liis-admins
+Environment=LIIS_CONFIG=/etc/liis/liis.ini
+Environment=PYTHONPATH=/opt/liis
+WorkingDirectory=/opt/liis
+# Bind address comes from [ui] bind in /etc/liis/liis.ini (default 127.0.0.1:8000).
+# Single worker process (in-memory login rate limiter); threads provide concurrency.
+ExecStart=/opt/liis/venv/bin/python -m liis.ui.serve
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/log/liis /run/liis
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+
+[Install]
+WantedBy=multi-user.target

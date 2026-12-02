@@ -1,0 +1,25 @@
+[Unit]
+Description=LIIS core (privileged management daemon)
+After=network.target unit.service
+Wants=unit.service
+
+[Service]
+Type=simple
+User=root
+Group=root
+Environment=LIIS_CONFIG=/etc/liis/liis.ini
+Environment=PYTHONPATH=/opt/liis
+ExecStart=/opt/liis/venv/bin/python -m liis.core.server
+Restart=on-failure
+RestartSec=3
+# Hardening that does not interfere with useradd/venv/pip
+NoNewPrivileges=false
+PrivateTmp=true
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target

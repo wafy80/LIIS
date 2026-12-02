@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Reconciliation{% endblock %}
+{% block content %}
+<div class="row">
+  <h1>Reconciliation</h1>
+  <a class="btn small" href="{{ url_for('reconcile') }}">Re-run</a>
+</div>
+<section class="card">
+  {% if result is none %}
+    <p class="muted">Reconciliation could not be performed.</p>
+  {% elif result.in_sync %}
+    <p><span class="badge running">in sync</span> The registry matches the NGINX Unit configuration
+       (checked {{ result.checked_at }}).</p>
+  {% else %}
+    <p><span class="badge failed">{{ result.issues|length }} issue(s)</span> checked {{ result.checked_at }}</p>
+    <table class="grid">
+      <thead><tr><th>Application</th><th>Type</th><th>Details</th></tr></thead>
+      <tbody>
+      {% for i in result.issues %}
+        <tr><td>{{ i.app }}</td><td><code>{{ i.type }}</code></td><td>{{ i.message }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  {% endif %}
+</section>
+{% endblock %}

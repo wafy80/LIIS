@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Add application{% endblock %}
+{% block content %}
+<h1>Add application</h1>
+<section class="card">
+  <form method="post" id="new-app-form" data-busy-text="Deploying... this may take several minutes while dependencies install.">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <label>Name
+      <input type="text" name="name" value="{{ form.name }}" required maxlength="32"
+             pattern="[a-z0-9]([a-z0-9\-]{0,30}[a-z0-9])?" placeholder="my-app">
+      <small>Lowercase letters, digits and hyphens.</small>
+    </label>
+    <label>Directory path
+      <input type="text" name="path" value="{{ form.path }}" required placeholder="{{ webapps_root }}/my-app">
+      <small>Must exist and be inside <code>{{ webapps_root }}</code>. Needs <code>wsgi.py</code> or <code>app.py</code>.</small>
+    </label>
+    <label>Binding
+      <input type="text" name="binding" value="{{ form.binding }}" required placeholder="8081 or app.example.com:8081">
+      <small>Port (<code>8081</code>), <code>ip:port</code>, or hostname (<code>host</code> / <code>host:port</code>).</small>
+    </label>
+    <div class="two">
+      <label>Max workers
+        <input type="number" name="workers" value="{{ form.workers }}" min="1" max="{{ max_workers }}" required>
+      </label>
+      <label>Idle timeout (seconds)
+        <input type="number" name="idle_timeout" value="{{ form.idle_timeout }}" min="1" max="86400" required>
+      </label>
+    </div>
+    <label>Group (optional)
+      <input type="text" name="group" value="{{ form.group }}" maxlength="32" placeholder="production">
+    </label>
+    <button class="btn primary" type="submit">Deploy</button>
+    <a class="btn" href="{{ url_for('dashboard') }}">Cancel</a>
+  </form>
+</section>
+{% endblock %}

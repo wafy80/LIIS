@@ -1,0 +1,27 @@
+{% for a in data.apps %}
+<tr>
+  <td><a href="{{ url_for('app_detail', name=a.name) }}">{{ a.name }}</a></td>
+  <td><span class="badge {{ a.status }}">{{ a.status }}</span></td>
+  <td>{{ a.workers_running }} / {{ a.workers }}</td>
+  <td>
+    {% if a.uptime_seconds is not none %}
+      {% set s = a.uptime_seconds %}
+      {% if s >= 86400 %}{{ s // 86400 }}d {{ (s % 86400) // 3600 }}h
+      {% elif s >= 3600 %}{{ s // 3600 }}h {{ (s % 3600) // 60 }}m
+      {% else %}{{ s // 60 }}m {{ s % 60 }}s{% endif %}
+    {% else %}-{% endif %}
+  </td>
+  <td><code>{{ a.binding }}</code></td>
+  <td>{{ a.group or '-' }}</td>
+  <td class="actions">
+    {% for act in ('start', 'stop', 'recycle') %}
+    <form class="inline js-action" method="post" action="{{ url_for('app_action', name=a.name, action=act) }}">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <button type="submit" class="btn small">{{ act|capitalize }}</button>
+    </form>
+    {% endfor %}
+  </td>
+</tr>
+{% else %}
+<tr><td colspan="7" class="muted">No applications registered yet. <a href="{{ url_for('app_new') }}">Add one</a>.</td></tr>
+{% endfor %}

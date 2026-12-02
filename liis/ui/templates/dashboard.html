@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Applications{% endblock %}
+{% block content %}
+<div class="row">
+  <h1>Applications</h1>
+  <span class="badge {{ 'running' if data.unit_reachable else 'failed' }}">
+    NGINX Unit: {{ 'reachable' if data.unit_reachable else 'unreachable' }}
+  </span>
+</div>
+
+<section class="card">
+  <table class="grid" id="apps-table" data-refresh="{{ url_for('partial_apps') }}">
+    <thead>
+      <tr><th>Name</th><th>Status</th><th>Workers (running/max)</th><th>Uptime</th>
+          <th>Binding</th><th>Group</th><th>Actions</th></tr>
+    </thead>
+    <tbody id="apps-body">
+      {% include "_apps_rows.html" %}
+    </tbody>
+  </table>
+</section>
+
+<section class="card">
+  <h2>Bulk operations</h2>
+  <div class="bulk">
+    <form method="post" action="{{ url_for('bulk') }}" class="inline-form">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <input type="hidden" name="scope" value="all">
+      <strong>All applications:</strong>
+      <button class="btn small" name="action" value="start">Start all</button>
+      <button class="btn small" name="action" value="stop" data-confirm="Stop ALL applications?">Stop all</button>
+      <button class="btn small" name="action" value="recycle">Recycle all</button>
+    </form>
+    {% if data.groups %}
+    <form method="post" action="{{ url_for('bulk') }}" class="inline-form">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <input type="hidden" name="scope" value="group">
+      <strong>Group:</strong>
+      <select name="group" required>
+        {% for g in data.groups %}<option value="{{ g }}">{{ g }}</option>{% endfor %}
+      </select>
+      <button class="btn small" name="action" value="start">Start</button>
+      <button class="btn small" name="action" value="stop" data-confirm="Stop all applications in this group?">Stop</button>
+      <button class="btn small" name="action" value="recycle">Recycle</button>
+    </form>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

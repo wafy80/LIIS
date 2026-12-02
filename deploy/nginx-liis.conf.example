@@ -1,0 +1,46 @@
+# Example NGINX reverse proxy for LIIS. Copy to /etc/nginx/sites-available/liis
+# and symlink into sites-enabled. Replace liis.example.com and the certificate paths.
+
+upstream liis_ui {
+    # Must match [ui] bind in /etc/liis/liis.ini
+    server 127.0.0.1:8000;
+}
+
+server {
+    listen 80;
+    server_name liis.example.com;
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name liis.example.com;
+
+    ssl_certificate     /etc/ssl/certs/liis.example.com.pem;
+    ssl_certificate_key /etc/ssl/private/liis.example.com.key;
+    ssl_protocols       TLSv1.2 TLSv1.3;
+    ssl_prefer_server_ciphers off;
+
+    add_header Strict-Transport-Security "max-age=31536000" always;
+    client_max_body_size 64k;
+
+    # Optional extra layer: restrict to an admin network
+    # allow 10.0.0.0/8;
+    # deny all;
+
+    location / {
+        proxy_pass http://liis_ui;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        # Deployments (pip install) can take minutes
+        proxy_read_timeout 1200s;
+        proxy_send_timeout 1200s;
+    }
+
+    # Coarse network-level brute-force protection on top of the app limiter
+    # (define "limit_req_zone $binary_remote_addr zone=liis_login:10m rate=10r/m;" in http{})
+    # location = /login { limit_req zone=liis_login burst=5 nodelay; proxy_pass http://liis_ui; ... }
+}

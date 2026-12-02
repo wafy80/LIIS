@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}{{ a.name }}{% endblock %}
+{% block content %}
+<div class="row">
+  <h1>{{ a.name }} <span class="badge {{ a.status }}">{{ a.status }}</span></h1>
+  <div class="actions">
+    {% for act in ('start', 'stop', 'recycle') %}
+    <form class="inline" method="post" action="{{ url_for('app_action', name=a.name, action=act) }}">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <input type="hidden" name="next" value="{{ url_for('app_detail', name=a.name) }}">
+      <button class="btn small" type="submit">{{ act|capitalize }}</button>
+    </form>
+    {% endfor %}
+  </div>
+</div>
+
+{% if a.last_error %}
+<div class="flash error"><strong>Last error:</strong><pre>{{ a.last_error }}</pre></div>
+{% endif %}
+
+<div class="cols">
+  <section class="card">
+    <h2>Status</h2>
+    <dl>
+      <dt>Path</dt><dd><code>{{ a.path }}</code></dd>
+      <dt>Entry point</dt><dd><code>{{ a.module }}:{{ a.callable }}</code></dd>
+      <dt>Virtualenv</dt><dd><code>{{ a.venv_path }}</code></dd>
+      <dt>System user</dt><dd><code>{{ a.system_user }}</code></dd>
+      <dt>Binding</dt><dd><code>{{ a.binding }}</code></dd>
+      <dt>Group</dt><dd>{{ a.group or '-' }}</dd>
+      <dt>Workers</dt>
+      <dd>running {{ a.workers_running }}, starting {{ a.workers_starting }}, idle {{ a.workers_idle }} (max {{ a.workers }})</dd>
+      <dt>Active requests</dt><dd>{{ a.requests_active }}</dd>
+      <dt>Registry state</dt><dd>{{ a.state }}</dd>
+      <dt>Created</dt><dd>{{ a.created_at }}</dd>
+    </dl>
+    {% if a.unit_status %}
+    <details><summary>Raw Unit /status</summary><pre>{{ a.unit_status | tojson(indent=2) }}</pre></details>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <h2>Settings</h2>
+    <form method="post" action="{{ url_for('app_update', name=a.name) }}">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <label>Max workers
+        <input type="number" name="workers" value="{{ a.workers }}" min="1" max="{{ max_workers }}" required>
+      </label>
+      <label>Idle timeout (seconds)
+        <input type="number" name="idle_timeout" value="{{ a.idle_timeout }}" min="1" max="86400" required>
+      </label>
+      <label>Binding
+        <input type="text" name="binding" value="{{ a.binding }}" required>
+      </label>
+      <label>Group
+        <input type="text" name="group" value="{{ a.group or '' }}" maxlength="32">
+      </label>
+      <button class="btn primary" type="submit">Save changes</button>
+    </form>
+  </section>
+</div>
+
+<section class="card">
+  <h2>Logs</h2>
+  <div class="row">
+    <select id="log-kind" data-url="{{ url_for('app_logs', name=a.name) }}">
+      <option value="all">All</option>
+      <option value="deploy">Deployment</option>
+      <option value="unit">Unit (filtered)</option>
+    </select>
+    <button class="btn small" id="log-refresh" type="button">Refresh</button>
+  </div>
+  <h3>Deployment log</h3>
+  <pre class="log" id="log-deploy">{{ logs.deploy or '(empty)' }}</pre>
+  <h3>Unit log (lines mentioning "{{ a.name }}")</h3>
+  <pre class="log" id="log-unit">{{ logs.unit or '(empty)' }}</pre>
+</section>
+
+<section class="card danger">
+  <h2>Remove application</h2>
+  <p>Removes the Unit configuration and the registry entry. The source code in
+     <code>{{ a.path }}</code> is <strong>never</strong> deleted.</p>
+  <form method="post" action="{{ url_for('app_delete', name=a.name) }}" data-confirm="Remove this application?">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <label class="check"><input type="checkbox" name="delete_user"> Also delete system user <code>{{ a.system_user }}</code></label>
+    <label class="check"><input type="checkbox" name="delete_venv"> Also delete virtualenv</label>
+    <label>Type <code>{{ a.name }}</code> to confirm
+      <input type="text" name="confirm" required autocomplete="off">
+    </label>
+    <button class="btn danger" type="submit">Remove</button>
+  </form>
+</section>
+{% endblock %}
